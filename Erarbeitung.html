@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Verschobene Parabeln – Interaktive Erarbeitung (Einzelarbeit)</title>
+<style>
+  :root {
+    --bg-paper: #f9f8f6;
+    --sage: #8ab8a8;
+    --sage-light: #d7eae3;
+    --blue-soft: #cde2ec;
+    --navy: #1e3a5f;
+    --red-book: #c0392b;
+    --red-bg: #fdf2f0;
+    --text-main: #222831;
+    --text-muted: #55606e;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --border-soft: #dce4e8;
+    --success: #27ae60;
+    --success-bg: #eafaf1;
+    --warning: #d35400;
+    --warning-bg: #fef5e7;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-paper);
+    color: var(--text-main);
+    line-height: 1.55;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Aquarell-Hintergrund im Stil der Vorlage */
+  .bg-decor {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .blob-tl {
+    position: absolute;
+    top: -60px;
+    left: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--sage) 0%, var(--blue-soft) 70%, transparent 72%);
+    opacity: 0.45;
+  }
+  .ring-tl {
+    position: absolute;
+    top: -45px;
+    left: -45px;
+    width: 225px;
+    height: 225px;
+    border-radius: 50%;
+    border: 2px solid var(--navy);
+    opacity: 0.45;
+  }
+  .blob-tr {
+    position: absolute;
+    top: 30px;
+    right: -40px;
+    width: 300px;
+    height: 220px;
+    background: var(--sage-light);
+    border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+    transform: rotate(-12deg);
+    opacity: 0.6;
+  }
+  .blob-bl {
+    position: absolute;
+    bottom: 80px;
+    left: -70px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--sage-light) 0%, var(--blue-soft) 68%, transparent 71%);
+    opacity: 0.55;
+  }
+  .ring-bl {
+    position: absolute;
+    bottom: 92px;
+    left: -58px;
+    width: 205px;
+    height: 205px;
+    border-radius: 50%;
+    border: 2px solid var(--navy);
+    opacity: 0.4;
+  }
+  .blob-br {
+    position: absolute;
+    bottom: -65px;
+    right: -65px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--sage) 0%, var(--blue-soft) 70%, transparent 72%);
+    opacity: 0.45;
+  }
+  .ring-br {
+    position: absolute;
+    bottom: -50px;
+    right: -50px;
+    width: 225px;
+    height: 225px;
+    border-radius: 50%;
+    border: 2px solid var(--navy);
+    opacity: 0.45;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  header {
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-left: 6px solid var(--navy);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(30, 58, 95, 0.06);
+  }
+  .badge-top {
+    display: inline-block;
+    background: var(--sage-light);
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 1.55rem;
+    color: var(--navy);
+  }
+  .intro-text {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.98rem;
+  }
+
+  /* Sticky GeoGebra-Simulator Box */
+  .sim-wrapper {
+    background: var(--card-bg);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 20px rgba(30, 58, 95, 0.09);
+  }
+  .sim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .sim-title {
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 1.08rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eq-display {
+    background: #eef5f9;
+    border: 1.5px solid #b8d4e3;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 1.15rem;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-family: "Cambria Math", "Segoe UI", serif;
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    .sim-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .canvas-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  canvas {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    display: block;
+    border-radius: 8px;
+  }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.82rem;
+    margin-top: 8px;
+    color: var(--text-muted);
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg-line {
+    width: 18px;
+    height: 3px;
+    display: inline-block;
+  }
+
+  .controls-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .slider-card {
+    background: #f8fafc;
+    border: 1px solid #dce4e8;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .slider-card.highlight-xs {
+    border-left: 4px solid #e67e22;
+  }
+  .slider-card.highlight-ys {
+    border-left: 4px solid #27ae60;
+  }
+  .slider-card.highlight-a {
+    border-left: 4px solid #2980b9;
+  }
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 0.94rem;
+    margin-bottom: 6px;
+  }
+  .val-pill {
+    background: var(--navy);
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    min-width: 48px;
+    text-align: center;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 28px;
+    accent-color: var(--navy);
+    cursor: pointer;
+  }
+  .slider-hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .info-readout {
+    background: #f1f7f5;
+    border: 1px solid #c5ded5;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+  }
+  .info-readout div {
+    margin-bottom: 4px;
+  }
+  .info-readout div:last-child {
+    margin-bottom: 0;
+  }
+
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn-small {
+    background: #fff;
+    border: 1px solid #b8c7d1;
+    color: var(--navy);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-small.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  /* Erarbeitungs-Etappen */
+  .step-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .step-num {
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+  }
+  .step-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0;
+  }
+
+  .action-box {
+    background: #eef6fa;
+    border-left: 4px solid #2980b9;
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 14px;
+    font-size: 0.96rem;
+  }
+  .preset-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn-preset {
+    background: #ffffff;
+    border: 1.5px solid #2980b9;
+    color: #1f618d;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  .btn-preset:active {
+    background: #2980b9;
+    color: #fff;
+  }
+
+  .question-item {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #dce4e8;
+  }
+  .question-item:last-of-type {
+    border-bottom: none;
+    margin-bottom: 8px;
+  }
+  .q-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  select {
+    font-size: 0.95rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1.5px solid #9fb3c8;
+    background-color: #fff;
+    color: var(--text-main);
+    font-weight: 600;
+    cursor: pointer;
+    margin: 2px 4px;
+  }
+  select.correct {
+    border-color: var(--success);
+    background-color: var(--success-bg);
+    color: #1e8449;
+  }
+  select.wrong {
+    border-color: var(--red-book);
+    background-color: var(--red-bg);
+    color: var(--red-book);
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .btn-check {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.94rem;
+    cursor: pointer;
+  }
+  .btn-tip {
+    background: var(--warning-bg);
+    color: var(--warning);
+    border: 1px solid #f5cba7;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .tip-box {
+    display: none;
+    margin-top: 10px;
+    background: var(--warning-bg);
+    border-left: 4px solid #e67e22;
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.92rem;
+    color: #7e5109;
+  }
+  .feedback {
+    margin-top: 10px;
+    font-weight: 600;
+    font-size: 0.94rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: none;
+  }
+  .feedback.ok {
+    display: block;
+    background: var(--success-bg);
+    color: #1e8449;
+    border: 1px solid #a9dfbf;
+  }
+  .feedback.err {
+    display: block;
+    background: var(--red-bg);
+    color: var(--red-book);
+    border: 1px solid #f5b7b1;
+  }
+
+  .trap-alert {
+    background: #fef9e7;
+    border: 1.5px solid #f7dc6f;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 12px 0;
+    font-size: 0.94rem;
+  }
+
+  /* Roter Schulbuch-Merkkasten */
+  .merkkasten {
+    position: relative;
+    background: var(--red-bg);
+    border: 2px solid var(--red-book);
+    border-radius: 12px;
+    padding: 20px 20px 20px 24px;
+    margin-top: 26px;
+  }
+  .m-badge {
+    position: absolute;
+    top: -15px;
+    left: -12px;
+    width: 34px;
+    height: 34px;
+    background: var(--red-book);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.15rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(192, 57, 43, 0.35);
+  }
+  .merkkasten h2 {
+    margin: 0 0 12px;
+    color: var(--red-book);
+    font-size: 1.2rem;
+  }
+  .mk-examples {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 720px) {
+    .mk-examples {
+      grid-template-columns: 1fr;
+    }
+  }
+  .mk-ex-card {
+    background: #fff;
+    border: 1px solid #e6b0aa;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+  .mk-ex-card strong {
+    color: var(--navy);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.98rem;
+  }
+  .mk-rule {
+    background: #fff;
+    border: 1.5px solid var(--red-book);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+  .screenshot-hint {
+    margin-top: 14px;
+    background: #eaf2f8;
+    border: 1px solid #aed6f1;
+    color: var(--navy);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-decor">
+  <div class="blob-tl"></div>
+  <div class="ring-tl"></div>
+  <div class="blob-tr"></div>
+  <div class="blob-bl"></div>
+  <div class="ring-bl"></div>
+  <div class="blob-br"></div>
+  <div class="ring-br"></div>
+</div>
+
+<div class="container">
+  <header>
+    <span class="badge-top">Mathematik 10 (Zweig II/III) • Quadratische Funktionen</span>
+    <h1>Verschobene Parabeln selbst entdecken</h1>
+    <p class="intro-text">
+      Arbeite die <strong>4 Schritte</strong> nacheinander in Ruhe durch. Nutze dazu oben das interaktive Koordinatensystem und bewege die Schieberegler.
+    </p>
+  </header>
+
+  <!-- INTERAKTIVES KOORDINATENSYSTEM -->
+  <section class="sim-wrapper" id="simulator">
+    <div class="sim-header">
+      <div class="sim-title">📐 Interaktives Koordinatensystem</div>
+      <div class="eq-display" id="eqDisplay">p: y = 0,5 · (x − 0)² + 0</div>
+    </div>
+
+    <div class="sim-grid">
+      <div class="canvas-box">
+        <canvas id="parabolaCanvas" width="440" height="440"></canvas>
+        <div class="legend-row">
+          <div class="leg-item"><span class="leg-line" style="background:#2980b9; border-top: 2px dashed #2980b9; height:0;"></span> Ausgangsparabel p₀: y = a·x²</div>
+          <div class="leg-item"><span class="leg-line" style="background:#c0392b;"></span> Verschobene Parabel p</div>
+          <div class="leg-item"><span class="leg-line" style="background:#27ae60;"></span> Verschiebung</div>
+        </div>
+      </div>
+
+      <div class="controls-box">
+        <div class="slider-card highlight-ys">
+          <div class="slider-top">
+            <span>Parameter <strong>y<sub>S</sub></strong> (hoch / runter)</span>
+            <span class="val-pill" id="valYs">0</span>
+          </div>
+          <input type="range" id="sliderYs" min="-4" max="4" step="0.5" value="0">
+          <div class="slider-hint">Verschiebt den Scheitelpunkt nach oben (+) oder unten (−).</div>
+        </div>
+
+        <div class="slider-card highlight-xs">
+          <div class="slider-top">
+            <span>Parameter <strong>x<sub>S</sub></strong> (links / rechts)</span>
+            <span class="val-pill" id="valXs">0</span>
+          </div>
+          <input type="range" id="sliderXs" min="-4" max="4" step="0.5" value="0">
+          <div class="slider-hint">Verschiebt den Scheitelpunkt nach rechts (+) oder links (−).</div>
+        </div>
+
+        <div class="slider-card highlight-a">
+          <div class="slider-top">
+            <span>Öffnungsfaktor <strong>a</strong></span>
+            <span class="val-pill" id="valA">0,5</span>
+          </div>
+          <input type="range" id="sliderA" min="-2" max="2" step="0.5" value="0.5">
+          <div class="slider-hint">Bestimmt weiterhin Öffnung und Breite (a ≠ 0).</div>
+        </div>
+
+        <div class="info-readout">
+          <div>📍 <strong>Scheitelpunkt:</strong> <span id="infoVertex">S (0 | 0)</span></div>
+          <div>➡️ <strong>Verschiebungsvektor:</strong> <span id="infoVec">v = (0 / 0)</span></div>
+          <div>📏 <strong>Symmetrieachse:</strong> <span id="infoSym">x = 0</span></div>
+        </div>
+
+        <div class="toggle-row">
+          <button type="button" class="btn-small active" id="btnToggleP0" onclick="toggleP0()">p₀ anzeigen</button>
+          <button type="button" class="btn-small active" id="btnToggleVec" onclick="toggleVec()">Pfeile anzeigen</button>
+          <button type="button" class="btn-small" onclick="setParams(0.5, 0, 0)">Zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHRITT 1: VERSCHIEBUNG IN Y-RICHTUNG -->
+  <section class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <h2 class="step-title">Nach oben und unten verschieben (Parameter y<sub>S</sub>)</h2>
+    </div>
+
+    <div class="action-box">
+      <strong>Ausprobieren:</strong> Lasse <strong>x<sub>S</sub> = 0</strong> und <strong>a = 0,5</strong>. Bewege nur den grünen Schieberegler <strong>y<sub>S</sub></strong> hin und her – oder klicke direkt auf diese Beispiele:
+      <div class="preset-btns">
+        <button type="button" class="btn-preset" onclick="setParams(0.5, 0, 2); scrollToSim();">y = 0,5x² + 2</button>
+        <button type="button" class="btn-preset" onclick="setParams(0.5, 0, -3); scrollToSim();">y = 0,5x² − 3</button>
+        <button type="button" class="btn-preset" onclick="setParams(0.5, 0, 4); scrollToSim();">y = 0,5x² + 4</button>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <span class="q-label">a) Beobachte die Gleichung oben rechts und die rote Parabel:</span>
+      Steht hinten <strong>+ 2</strong> (also y<sub>S</sub> = 2), dann wandert die Parabel um 2 Einheiten nach
+      <select id="s1_q1">
+        <option value="">-- bitte wählen --</option>
+        <option value="oben">oben</option>
+        <option value="unten">unten</option>
+        <option value="rechts">rechts</option>
+        <option value="links">links</option>
+      </select>.
+      Steht hinten <strong>− 3</strong>, wandert sie um 3 Einheiten nach
+      <select id="s1_q2">
+        <option value="">-- bitte wählen --</option>
+        <option value="oben">oben</option>
+        <option value="unten">unten</option>
+        <option value="rechts">rechts</option>
+        <option value="links">links</option>
+      </select>.
+    </div>
+
+    <div class="question-item">
+      <span class="q-label">b) Wo liegt der Scheitelpunkt S bei der Parabel p: y = 0,5x² − 3?</span>
+      Scheitelpunkt S (
+      <select id="s1_q3">
+        <option value="">?</option>
+        <option value="0">0</option>
+        <option value="-3">−3</option>
+        <option value="3">3</option>
+      </select>
+      |
+      <select id="s1_q4">
+        <option value="">?</option>
+        <option value="0">0</option>
+        <option value="-3">−3</option>
+        <option value="3">3</option>
+      </select>
+      )
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-check" onclick="checkStep1()">Schritt 1 überprüfen</button>
+      <button type="button" class="btn-tip" onclick="toggleTip('tip1')">💡 Hilfe anzeigen</button>
+    </div>
+    <div class="tip-box" id="tip1">
+      <strong>Tipp:</strong> Klicke oben auf den Button <em>„y = 0,5x² − 3“</em> und lies den Scheitelpunkt S direkt im grünen Infokasten unter den Schiebereglern ab!
+    </div>
+    <div class="feedback" id="fb1"></div>
+  </section>
+
+  <!-- SCHRITT 2: VERSCHIEBUNG IN X-RICHTUNG -->
+  <section class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <h2 class="step-title">Nach links und rechts verschieben (Parameter x<sub>S</sub>)</h2>
+    </div>
+
+    <div class="action-box">
+      <strong>Ausprobieren:</strong> Setze <strong>y<sub>S</sub> = 0</strong> und <strong>a = 0,5</strong>. Bewege jetzt nur den orangenen Schieberegler <strong>x<sub>S</sub></strong> – oder nutze diese Buttons:
+      <div class="preset-btns">
+        <button type="button" class="btn-preset" onclick="setParams(0.5, 3, 0); scrollToSim();">x<sub>S</sub> = +3 (rechts)</button>
+        <button type="button" class="btn-preset" onclick="setParams(0.5, -2, 0); scrollToSim();">x<sub>S</sub> = −2 (links)</button>
+        <button type="button" class="btn-preset" onclick="setParams(0.5, 4, 0); scrollToSim();">x<sub>S</sub> = +4 (rechts)</button>
+      </div>
+    </div>
+
+    <div class="trap-alert">
+      ⚠️ <strong>Achtung, wichtigste Stelle der Stunde!</strong> Schau dir genau an, was in der Klammer der Funktionsgleichung passiert, wenn du nach links oder rechts verschiebst:
+      <br>• Verschiebung um <strong>3 nach rechts</strong> (x<sub>S</sub> = +3) → in der Klammer steht: <strong>(x − 3)²</strong>
+      <br>• Verschiebung um <strong>2 nach links</strong> (x<sub>S</sub> = −2) → aus x − (−2) wird: <strong>(x + 2)²</strong>
+    </div>
+
+    <div class="question-item">
+      <span class="q-label">a) Teste dein Verständnis für das Vorzeichen in der Klammer:</span>
+      Steht in der Gleichung <strong>y = 0,5 · (x − 4)²</strong>, dann liegt der Scheitelpunkt bei S (
+      <select id="s2_q1">
+        <option value="">?</option>
+        <option value="4">+4</option>
+        <option value="-4">−4</option>
+        <option value="0">0</option>
+      </select>
+      | 0 ). Die Parabel ist also nach
+      <select id="s2_q2">
+        <option value="">-- bitte wählen --</option>
+        <option value="rechts">rechts</option>
+        <option value="links">links</option>
+      </select>
+      verschoben.
+    </div>
+
+    <div class="question-item">
+      <span class="q-label">b) Und andersherum:</span>
+      Steht in der Gleichung <strong>y = 0,5 · (x + 2)²</strong>, dann liegt der Scheitelpunkt bei S (
+      <select id="s2_q3">
+        <option value="">?</option>
+        <option value="2">+2</option>
+        <option value="-2">−2</option>
+        <option value="0">0</option>
+      </select>
+      | 0 ). Die Parabel ist also nach
+      <select id="s2_q4">
+        <option value="">-- bitte wählen --</option>
+        <option value="rechts">rechts</option>
+        <option value="links">links</option>
+      </select>
+      verschoben.
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-check" onclick="checkStep2()">Schritt 2 überprüfen</button>
+      <button type="button" class="btn-tip" onclick="toggleTip('tip2')">💡 Hilfe anzeigen</button>
+    </div>
+    <div class="tip-box" id="tip2">
+      <strong>Eselsbrücke für die Klammer:</strong> In der Klammer gilt immer das <em>umgekehrte Vorzeichen</em>! Steht dort <strong>(x − 4)²</strong>, ist die x-Koordinate des Scheitelpunkts <strong>+4</strong> (rechts). Steht dort <strong>(x + 2)²</strong>, ist sie <strong>−2</strong> (links).
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </section>
+
+  <!-- SCHRITT 3: BEIDES KOMBINIEREN -->
+  <section class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <h2 class="step-title">Beides kombinieren: Scheitelpunkt und Verschiebungsvektor</h2>
+    </div>
+
+    <div class="action-box">
+      <strong>Ausprobieren:</strong> Stelle im Koordinatensystem <strong>x<sub>S</sub> = 2</strong> und <strong>y<sub>S</sub> = −1,5</strong> ein (oder klicke auf den Button):
+      <div class="preset-btns">
+        <button type="button" class="btn-preset" onclick="setParams(0.5, 2, -1.5); scrollToSim();">y = 0,5 · (x − 2)² − 1,5</button>
+        <button type="button" class="btn-preset" onclick="setParams(0.5, -3, 2); scrollToSim();">y = 0,5 · (x + 3)² + 2</button>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <span class="q-label">a) Lies aus der Gleichung y = 0,5 · (x − 2)² − 1,5 ab:</span>
+      Der Scheitelpunkt ist S (
+      <select id="s3_q1">
+        <option value="">?</option>
+        <option value="2">2</option>
+        <option value="-2">−2</option>
+        <option value="-1.5">−1,5</option>
+      </select>
+      |
+      <select id="s3_q2">
+        <option value="">?</option>
+        <option value="1.5">1,5</option>
+        <option value="-1.5">−1,5</option>
+        <option value="2">2</option>
+      </select>
+      ).
+      <br>Die Parabel wurde vom Ursprung (0|0) aus um 2 nach rechts und 1,5 nach unten verschoben.
+      <br>Der Verschiebungsvektor lautet daher: v⃗ = (
+      <select id="s3_q3">
+        <option value="">x</option>
+        <option value="2">2</option>
+        <option value="-2">−2</option>
+      </select>
+      /
+      <select id="s3_q4">
+        <option value="">y</option>
+        <option value="1.5">1,5</option>
+        <option value="-1.5">−1,5</option>
+      </select>
+      ).
+    </div>
+
+    <div class="question-item">
+      <span class="q-label">b) Schau dir die zweite Beispielparabel an: y = 0,5 · (x + 3)² + 2</span>
+      Scheitelpunkt S (
+      <select id="s3_q5">
+        <option value="">?</option>
+        <option value="3">3</option>
+        <option value="-3">−3</option>
+        <option value="2">2</option>
+      </select>
+      |
+      <select id="s3_q6">
+        <option value="">?</option>
+        <option value="2">2</option>
+        <option value="-2">−2</option>
+        <option value="-3">−3</option>
+      </select>
+      ) &nbsp;•&nbsp; Symmetrieachse: x =
+      <select id="s3_q7">
+        <option value="">?</option>
+        <option value="3">3</option>
+        <option value="-3">−3</option>
+        <option value="2">2</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-check" onclick="checkStep3()">Schritt 3 überprüfen</button>
+      <button type="button" class="btn-tip" onclick="toggleTip('tip3')">💡 Hilfe anzeigen</button>
+    </div>
+    <div class="tip-box" id="tip3">
+      <strong>Tipp:</strong> Die Symmetrieachse geht immer senkrecht durch den Scheitelpunkt! Deshalb hat sie immer denselben Zahlenwert wie die x-Koordinate des Scheitelpunkts (<strong>x = x<sub>S</sub></strong>).
+    </div>
+    <div class="feedback" id="fb3"></div>
+  </section>
+
+  <!-- SCHRITT 4: MERKKASTEN SICHERN -->
+  <section class="merkkasten">
+    <div class="m-badge">M</div>
+    <h2>Schritt 4: Merksatz vervollständigen &amp; sichern</h2>
+
+    <div class="mk-examples">
+      <div class="mk-ex-card">
+        <strong>f₁: y = 1,5x² + 2</strong>
+        • um 2 nach oben verschoben<br>
+        • Scheitelpunkt: S₁(0 | 2)<br>
+        • Symmetrieachse: x = 0<br>
+        • Wertemenge: W = {y | y ≥ 2}
+      </div>
+      <div class="mk-ex-card">
+        <strong>f₂: y = 1,5(x + 1)²</strong>
+        • um 1 nach links verschoben<br>
+        • Scheitelpunkt: S₂(−1 | 0)<br>
+        • Symmetrieachse: x = −1<br>
+        • Wertemenge: W = ℝ⁺₀
+      </div>
+      <div class="mk-ex-card">
+        <strong>f₃: y = 1,5(x − 2)² + 1</strong>
+        • um 2 nach rechts &amp; 1 nach oben<br>
+        • Scheitelpunkt: S₃(2 | 1)<br>
+        • Symmetrieachse: x = 2<br>
+        • Wertemenge: W = {y | y ≥ 1}
+      </div>
+    </div>
+
+    <div class="mk-rule">
+      Die Gleichung <strong>y = a · (x − x<sub>S</sub>)² + y<sub>S</sub></strong> heißt
+      <select id="mk_1">
+        <option value="">-- Fachbegriff wählen --</option>
+        <option value="spf">Scheitelpunktsform</option>
+        <option value="nf">Normalform</option>
+        <option value="af">Allgemeine Form</option>
+      </select>
+      der Parabelgleichung.<br>
+      Der Graph ist eine
+      <select id="mk_2">
+        <option value="">-- Begriff wählen --</option>
+        <option value="vp">verschobene Parabel</option>
+        <option value="g">Gerade</option>
+        <option value="np">Normalparabel im Ursprung</option>
+      </select>
+      mit dem Scheitelpunkt <strong>S (
+      <select id="mk_3">
+        <option value="">?</option>
+        <option value="xs">xₛ</option>
+        <option value="-xs">−xₛ</option>
+        <option value="ys">yₛ</option>
+      </select>
+      |
+      <select id="mk_4">
+        <option value="">?</option>
+        <option value="ys">yₛ</option>
+        <option value="-ys">−yₛ</option>
+        <option value="xs">xₛ</option>
+      </select>
+      )</strong>.<br>
+      Die Symmetrieachse hat die Gleichung <strong>x =
+      <select id="mk_5">
+        <option value="">?</option>
+        <option value="xs">xₛ</option>
+        <option value="ys">yₛ</option>
+        <option value="a">a</option>
+      </select></strong>.
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-check" onclick="checkMerkkasten()">Merkkasten prüfen</button>
+    </div>
+    <div class="feedback" id="fb_mk"></div>
+
+    <div class="screenshot-hint">
+      <span style="font-size:1.4rem;">📸</span>
+      <div>
+        <strong>Hefteintrag sichern:</strong> Wenn im Merkkasten alles grün ist, mache jetzt einen <strong>Screenshot</strong> vom roten Kasten und füge ihn in dein digitales Heft ein!
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const canvas = document.getElementById('parabolaCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const sliderA = document.getElementById('sliderA');
+  const sliderXs = document.getElementById('sliderXs');
+  const sliderYs = document.getElementById('sliderYs');
+
+  let showP0 = true;
+  let showVec = true;
+
+  function formatNum(n) {
+    return n.toString().replace('.', ',');
+  }
+
+  function setParams(a, xs, ys) {
+    sliderA.value = a;
+    sliderXs.value = xs;
+    sliderYs.value = ys;
+    updateAll();
+  }
+
+  function scrollToSim() {
+    document.getElementById('simulator').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function toggleP0() {
+    showP0 = !showP0;
+    document.getElementById('btnToggleP0').classList.toggle('active', showP0);
+    draw();
+  }
+
+  function toggleVec() {
+    showVec = !showVec;
+    document.getElementById('btnToggleVec').classList.toggle('active', showVec);
+    draw();
+  }
+
+  function updateAll() {
+    let a = parseFloat(sliderA.value);
+    if (a === 0) {
+      a = 0.5;
+      sliderA.value = 0.5;
+    }
+    const xs = parseFloat(sliderXs.value);
+    const ys = parseFloat(sliderYs.value);
+
+    document.getElementById('valA').textContent = formatNum(a);
+    document.getElementById('valXs').textContent = (xs > 0 ? '+' : '') + formatNum(xs);
+    document.getElementById('valYs').textContent = (ys > 0 ? '+' : '') + formatNum(ys);
+
+    // Gleichung sauber formatieren
+    let xPart = '';
+    if (xs === 0) {
+      xPart = 'x²';
+    } else if (xs > 0) {
+      xPart = `(x − ${formatNum(xs)})²`;
+    } else {
+      xPart = `(x + ${formatNum(Math.abs(xs))})²`;
+    }
+
+    let yPart = '';
+    if (ys > 0) {
+      yPart = ` + ${formatNum(ys)}`;
+    } else if (ys < 0) {
+      yPart = ` − ${formatNum(Math.abs(ys))}`;
+    }
+
+    let aPart = formatNum(a);
+    if (a === 1) aPart = '';
+    if (a === -1) aPart = '−';
+
+    document.getElementById('eqDisplay').textContent = `p: y = ${aPart}${xPart}${yPart}`;
+    document.getElementById('infoVertex').textContent = `S (${formatNum(xs)} | ${formatNum(ys)})`;
+    document.getElementById('infoVec').textContent = `v⃗ = (${formatNum(xs)} / ${formatNum(ys)})`;
+    document.getElementById('infoSym').textContent = `x = ${formatNum(xs)}`;
+
+    draw();
+  }
+
+  function draw() {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const scale = 36; // Pixel pro Einheit (-6 bis +6)
+    const cx = w / 2;
+    const cy = h / 2;
+
+    const a = parseFloat(sliderA.value) || 0.5;
+    const xs = parseFloat(sliderXs.value);
+    const ys = parseFloat(sliderYs.value);
+
+    // Gitterlinien
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    for (let i = -6; i <= 6; i++) {
+      // vertikal
+      ctx.beginPath();
+      ctx.moveTo(cx + i * scale, 0);
+      ctx.lineTo(cx + i * scale, h);
+      ctx.stroke();
+      // horizontal
+      ctx.beginPath();
+      ctx.moveTo(0, cy - i * scale);
+      ctx.lineTo(w, cy - i * scale);
+      ctx.stroke();
+    }
+
+    // Koordinatenachsen
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    // x-Achse
+    ctx.beginPath();
+    ctx.moveTo(10, cy);
+    ctx.lineTo(w - 10, cy);
+    ctx.stroke();
+    // Pfeil x
+    ctx.beginPath();
+    ctx.moveTo(w - 10, cy);
+    ctx.lineTo(w - 18, cy - 5);
+    ctx.lineTo(w - 18, cy + 5);
+    ctx.closePath();
+    ctx.fillStyle = '#334155';
+    ctx.fill();
+
+    // y-Achse
+    ctx.beginPath();
+    ctx.moveTo(cx, h - 10);
+    ctx.lineTo(cx, 10);
+    ctx.stroke();
+    // Pfeil y
+    ctx.beginPath();
+    ctx.moveTo(cx, 10);
+    ctx.lineTo(cx - 5, 18);
+    ctx.lineTo(cx + 5, 18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Achsenbeschriftung
+    ctx.font = '12px sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('x', w - 16, cy + 16);
+    ctx.fillText('y', cx + 10, 18);
+    ctx.fillText('O', cx - 14, cy + 15);
+
+    for (let i = -5; i <= 5; i++) {
+      if (i === 0) continue;
+      ctx.fillText(i.toString(), cx + i * scale - 4, cy + 15);
+      ctx.fillText(i.toString(), cx - 18, cy - i * scale + 4);
+    }
+
+    // Symmetrieachse gestrichelt
+    if (xs !== 0) {
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx + xs * scale, 15);
+      ctx.lineTo(cx + xs * scale, h - 15);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Ausgangsparabel p0: y = a * x^2
+    if (showP0) {
+      ctx.save();
+      ctx.strokeStyle = '#2980b9';
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      let first = true;
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        const y = a * x * x;
+        const py = cy - y * scale;
+        if (py >= -50 && py <= h + 50) {
+          if (first) { ctx.moveTo(px, py); first = false; }
+          else { ctx.lineTo(px, py); }
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Scheitelpunkt S0
+      ctx.fillStyle = '#2980b9';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Verschobene Parabel p: y = a * (x - xs)^2 + ys
+    ctx.strokeStyle = '#c0392b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    let firstP = true;
+    for (let px = 0; px <= w; px += 2) {
+      const x = (px - cx) / scale;
+      const y = a * Math.pow(x - xs, 2) + ys;
+      const py = cy - y * scale;
+      if (py >= -50 && py <= h + 50) {
+        if (firstP) { ctx.moveTo(px, py); firstP = false; }
+        else { ctx.lineTo(px, py); }
+      }
+    }
+    ctx.stroke();
+
+    // Verschiebungspfeile (x- und y-Komponente)
+    if (showVec && (xs !== 0 || ys !== 0)) {
+      const sx = cx + xs * scale;
+      const sy = cy - ys * scale;
+
+      ctx.strokeStyle = '#27ae60';
+      ctx.fillStyle = '#27ae60';
+      ctx.lineWidth = 2.5;
+
+      // Waagerecht nach xS
+      if (xs !== 0) {
+        drawArrow(cx, cy, sx, cy, '#e67e22');
+      }
+      // Senkrecht nach yS
+      if (ys !== 0) {
+        drawArrow(sx, cy, sx, sy, '#27ae60');
+      }
+    }
+
+    // Scheitelpunkt S der verschobenen Parabel
+    const sx = cx + xs * scale;
+    const sy = cy - ys * scale;
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillStyle = '#c0392b';
+    ctx.fillText(`S(${formatNum(xs)}|${formatNum(ys)})`, sx + 8, sy - 8);
+  }
+
+  function drawArrow(x1, y1, x2, y2, color) {
+    const headlen = 9;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const angle = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function toggleTip(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  }
+
+  function validateSelects(pairs, fbId, okText, errText) {
+    let allCorrect = true;
+    pairs.forEach(([id, expected]) => {
+      const sel = document.getElementById(id);
+      sel.classList.remove('correct', 'wrong');
+      if (sel.value === expected) {
+        sel.classList.add('correct');
+      } else {
+        sel.classList.add('wrong');
+        allCorrect = false;
+      }
+    });
+    const fb = document.getElementById(fbId);
+    fb.className = 'feedback ' + (allCorrect ? 'ok' : 'err');
+    fb.textContent = allCorrect ? okText : errText;
+  }
+
+  function checkStep1() {
+    validateSelects(
+      [['s1_q1', 'oben'], ['s1_q2', 'unten'], ['s1_q3', '0'], ['s1_q4', '-3']],
+      'fb1',
+      'Super! Genau so funktioniert die Verschiebung nach oben und unten.',
+      'Noch nicht ganz richtig – schau dir die rot markierten Felder noch einmal mit dem Schieberegler yₛ an.'
+    );
+  }
+
+  function checkStep2() {
+    validateSelects(
+      [['s2_q1', '4'], ['s2_q2', 'rechts'], ['s2_q3', '-2'], ['s2_q4', 'links']],
+      'fb2',
+      'Stark! Du hast die Vorzeichenfalle in der Klammer komplett durchschaut.',
+      'Achte genau auf das umgekehrte Vorzeichen in der Klammer! Nutze bei Bedarf die Hilfe.'
+    );
+  }
+
+  function checkStep3() {
+    validateSelects(
+      [['s3_q1', '2'], ['s3_q2', '-1.5'], ['s3_q3', '2'], ['s3_q4', '-1.5'], ['s3_q5', '-3'], ['s3_q6', '2'], ['s3_q7', '-3']],
+      'fb3',
+      'Perfekt! Du kannst jetzt Scheitelpunkt, Verschiebungsvektor und Symmetrieachse sicher ablesen.',
+      'Überprüfe die rot markierten Felder – stelle die beiden Gleichungen oben im Koordinatensystem ein.'
+    );
+  }
+
+  function checkMerkkasten() {
+    validateSelects(
+      [['mk_1', 'spf'], ['mk_2', 'vp'], ['mk_3', 'xs'], ['mk_4', 'ys'], ['mk_5', 'xs']],
+      'fb_mk',
+      'Hervorragend! Dein Merkkasten ist vollständig richtig ausgefüllt. Mache jetzt deinen Screenshot!',
+      'Einige Lücken im Merkkasten stimmen noch nicht. Schau dir die drei Beispiele direkt darüber an.'
+    );
+  }
+
+  sliderA.addEventListener('input', updateAll);
+  sliderXs.addEventListener('input', updateAll);
+  sliderYs.addEventListener('input', updateAll);
+
+  updateAll();
+</script>
+</body>
+</html>
